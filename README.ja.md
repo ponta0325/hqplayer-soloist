@@ -2,11 +2,11 @@
 
 # hqplayer-soloist
 
-`hqplayer-soloist` は、Linux 上の HQPlayer 向け Spotify Soloist スーパーバイザ／自動アップデータです。ALSA Loopback（`snd-aloop`）、ノード単位で 44.1 kHz に固定する WirePlumber 0.5 ルール、`systemd` ユーザーサービスを 1 パッケージに同梱しており、2 コマンドで HQPlayer の Spotify Connect 環境を構築できます。
+`hqplayer-soloist` は、Linux 上の HQPlayer で Spotify Connect を使うためのオールインワン・パッケージです。オーディオ設定・自動更新・サービス管理を同梱しており、インストール後の 1 コマンドで環境を構築できます。
 
 - **対話セットアップ**: `hqplayer-soloist init` でデバイス名の設定、平文を残さない API キーの安全な保存、Soloist バイナリの取得、PipeWire/WirePlumber の設定、ユーザーサービスの起動、診断を一括で実行します。
 - **自動更新**: Spotify Soloist バイナリを最新の状態に保ち、再生中は再起動を保留し、90 日期限切れからの自動復旧を行います。
-- **独立したオーディオルーティング**: PipeWire の `default.clock.allowed-rates` に 44.1 kHz を許可したうえで ALSA Loopback ノードのみを 44.1 kHz に固定し、グローバルの PipeWire クロックを制限せずデスクトップ兼用機の他のオーディオデバイス（HDMI、内蔵オーディオなど）に影響を与えずにネイティブ 44.1 kHz 再生を行います。
+- **独立した 44.1 kHz オーディオルーティング**: ALSA Loopback 経由でリサンプリングなしのネイティブ 44.1 kHz 出力を行い、HDMI や内蔵オーディオなど他のデバイスには影響しません。
 
 ## インストール
 

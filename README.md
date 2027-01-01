@@ -2,11 +2,11 @@
 
 # hqplayer-soloist
 
-`hqplayer-soloist` is a single-package Spotify Soloist supervisor and auto-updater for HQPlayer on Linux. It bundles ALSA Loopback (`snd-aloop`), per-device 44.1 kHz WirePlumber 0.5 rules, and a `systemd` user service so you can set up Spotify Connect for HQPlayer in two commands.
+`hqplayer-soloist` is an all-in-one package for adding Spotify Connect to HQPlayer on Linux. It bundles audio routing, automatic Soloist updates, and service management so you can set everything up in one command after installation.
 
 - **Guided setup**: `hqplayer-soloist init` configures the device name, stores your API key securely without leaving it in plaintext config, downloads the Soloist binary, configures PipeWire/WirePlumber, starts the user service, and runs diagnostics.
 - **Automatic updates**: Keeps the Spotify Soloist binary up to date, defers restarts while audio is playing, and automatically recovers from 90-day build expiration.
-- **Isolated audio routing**: Adds 44.1 kHz to PipeWire's `default.clock.allowed-rates` and pins only the ALSA Loopback node to 44.1 kHz, enabling native 44.1 kHz playback without restricting the global PipeWire clock or affecting other desktop audio devices (HDMI, built-in audio, etc.).
+- **Isolated 44.1 kHz audio routing**: Outputs native 44.1 kHz audio over ALSA Loopback without resampling, while leaving other desktop audio devices (HDMI, built-in audio, etc.) unaffected.
 
 ## Installation
 
