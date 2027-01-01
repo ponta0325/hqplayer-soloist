@@ -7,8 +7,13 @@ use reqwest::{Client, StatusCode};
 use std::io::Cursor;
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
+use std::time::Duration;
 use tar::Archive;
 use tokio::process::Command;
+
+const USER_AGENT: &str = concat!("hqplayer-soloist/", env!("CARGO_PKG_VERSION"));
+const HTTP_CONNECT_TIMEOUT: Duration = Duration::from_secs(15);
+const HTTP_REQUEST_TIMEOUT: Duration = Duration::from_secs(60);
 
 #[derive(Debug, Clone)]
 pub struct StagedUpdate {
@@ -84,10 +89,7 @@ pub async fn check_and_stage_update(cfg: &Config, force: bool) -> Result<UpdateO
         .with_context(|| format!("Failed to create {}", bin_dir.display()))?;
 
     let state = UpdaterState::load(&cfg.updater.state_path);
-    let client = Client::builder()
-        .user_agent("hqplayer-soloist/0.1.0")
-        .build()
-        .context("Failed to build HTTP client")?;
+    let client = build_http_client()?;
 
     let binary_exists = bin_path.exists();
 
@@ -284,6 +286,15 @@ pub async fn ensure_binary(cfg: &Config) -> Result<()> {
     Ok(())
 }
 
+fn build_http_client() -> Result<Client> {
+    Client::builder()
+        .user_agent(USER_AGENT)
+        .connect_timeout(HTTP_CONNECT_TIMEOUT)
+        .timeout(HTTP_REQUEST_TIMEOUT)
+        .build()
+        .context("Failed to build HTTP client")
+}
+
 fn header_str(resp: &reqwest::Response, name: reqwest::header::HeaderName) -> Option<String> {
     resp.headers()
         .get(name)
@@ -310,5 +321,18 @@ mod tests {
             "soloist_release_arm32.tar.gz"
         );
         assert!(detect_archive_name_for("riscv64").is_err());
+    }
+
+    #[test]
+    fn test_user_agent_matches_package_version() {
+        assert_eq!(
+            USER_AGENT,
+            format!("hqplayer-soloist/{}", env!("CARGO_PKG_VERSION"))
+        );
+    }
+
+    #[test]
+    fn test_build_http_client_succeeds() {
+        assert!(build_http_client().is_ok());
     }
 }
