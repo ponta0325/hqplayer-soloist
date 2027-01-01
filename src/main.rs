@@ -53,13 +53,6 @@ enum Commands {
     },
     /// Show current configuration, managed binary version, and updater state
     Status,
-    /// Generate or update the configuration file
-    Setup {
-        #[arg(long)]
-        device_name: Option<String>,
-        #[arg(long)]
-        api_key: Option<String>,
-    },
     /// Diagnose snd-aloop, PipeWire, WirePlumber 0.5, Soloist, and HQPlayer integration
     Doctor,
 }
@@ -145,21 +138,6 @@ async fn main() -> Result<()> {
                 "Update URL:       {}",
                 updater::download_url(&cfg).unwrap_or_else(|e| format!("ERROR: {e}"))
             );
-        }
-        Commands::Setup {
-            device_name,
-            api_key,
-        } => {
-            let write_config_path = Config::resolve_write_config_path(cli.config.as_deref());
-            let mut cfg = Config::load(&config_path)?;
-            if let Some(name) = device_name {
-                cfg.soloist.device_name = name;
-            }
-            if let Some(key) = api_key {
-                cfg.soloist.api_key = Some(key);
-            }
-            cfg.save(&write_config_path)?;
-            println!("Saved configuration to {}", write_config_path.display());
         }
         Commands::Doctor => {
             let cfg = Config::load(&config_path)?;

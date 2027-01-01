@@ -18,6 +18,8 @@
 
 ### `.deb` パッケージからのインストール
 
+[GitHub Releases](https://github.com/ponta0325/hqplayer-soloist/releases) から最新の `.deb` パッケージをダウンロードし、以下を実行します。
+
 ```bash
 sudo apt install ./hqplayer-soloist_0.3.0_amd64.deb
 ```

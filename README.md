@@ -18,6 +18,8 @@
 
 ### Install from a `.deb` package
 
+Download the latest `.deb` package from [GitHub Releases](https://github.com/ponta0325/hqplayer-soloist/releases), then install it:
+
 ```bash
 sudo apt install ./hqplayer-soloist_0.3.0_amd64.deb
 ```

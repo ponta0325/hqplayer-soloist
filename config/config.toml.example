@@ -1,6 +1,6 @@
 [soloist]
 device_name = "HQPlayer"
-# api_key は空のままにして `soloist setup-api-key` で保存する方式を推奨します。
+# Recommended: leave api_key unset when using `hqplayer-soloist init` (stored via `soloist setup-api-key`).
 # api_key = "spak_..."
 audio_device = "alsa_output.platform-snd_aloop.0.analog-stereo"
 exclusive = true
