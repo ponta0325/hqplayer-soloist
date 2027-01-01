@@ -30,23 +30,28 @@ pub fn parse_playback_event(text: &str) -> Option<(Option<bool>, Option<String>,
     let is_playing = data
         .get("is_playing")
         .and_then(|b| b.as_bool())
-        .or_else(|| {
-            data.get("playing")
-                .and_then(|b| b.as_bool())
-        })
+        .or_else(|| data.get("playing").and_then(|b| b.as_bool()))
         .or_else(|| {
             data.get("paused")
                 .and_then(|b| b.as_bool())
                 .map(|paused| !paused)
         })
         .or_else(|| {
-            data.get("state")
+            data.get("status")
+                .or_else(|| data.get("state"))
                 .and_then(|s| s.as_str())
                 .and_then(|s| match s.to_ascii_lowercase().as_str() {
                     "playing" => Some(true),
-                    "paused" | "stopped" | "idle" | "inactive" => Some(false),
+                    "paused" | "stopped" | "idle" | "inactive" | "none" => Some(false),
                     _ => None,
                 })
+        })
+        .or_else(|| {
+            if event == "auth_state" && data.get("is_active").and_then(|b| b.as_bool()) == Some(false) {
+                Some(false)
+            } else {
+                None
+            }
         });
 
     let audio_quality = data.get("audio_quality").map(|aq| {
@@ -58,10 +63,16 @@ pub fn parse_playback_event(text: &str) -> Option<(Option<bool>, Option<String>,
     });
 
     let track = data
-        .get("track")
-        .or_else(|| data.get("item"))
+        .get("item")
+        .or_else(|| data.get("track"))
         .and_then(|t| {
-            let name = t.get("name").or_else(|| t.get("title"))?.as_str()?;
+            let name = t
+                .get("decorations")
+                .and_then(|d| d.get("identity"))
+                .and_then(|id| id.get("name"))
+                .or_else(|| t.get("name"))
+                .or_else(|| t.get("title"))?
+                .as_str()?;
             Some(name.to_string())
         });
 
@@ -213,6 +224,45 @@ mod tests {
     fn test_parse_state_string() {
         let json = r#"{"event": "playback_state", "state": "stopped"}"#;
         let parsed = parse_playback_event(json).expect("should parse state");
+        assert_eq!(parsed.0, Some(false));
+    }
+
+    #[test]
+    fn test_parse_real_soloist_playback_state_playing() {
+        let json = r#"{
+            "type": "playback_state",
+            "status": "playing",
+            "item": {
+                "uri": "spotify:track:55zJIPPOOaGmbopL6y78HV",
+                "entity_type": "track",
+                "decorations": {
+                    "identity": {
+                        "name": "Full Moon Full Life"
+                    }
+                }
+            },
+            "audio_quality": { "tier": "lossless", "source_bit_depth": 16 },
+            "is_active": true
+        }"#;
+        let parsed = parse_playback_event(json).expect("should parse real playback_state");
+        assert_eq!(parsed.0, Some(true));
+        assert!(parsed.1.unwrap().contains("lossless"));
+        assert_eq!(parsed.2.as_deref(), Some("Full Moon Full Life"));
+    }
+
+    #[test]
+    fn test_parse_real_soloist_status_paused_and_stopped() {
+        let paused = r#"{"type": "playback_state", "status": "paused"}"#;
+        assert_eq!(parse_playback_event(paused).unwrap().0, Some(false));
+
+        let stopped = r#"{"type": "playback_state", "status": "stopped"}"#;
+        assert_eq!(parse_playback_event(stopped).unwrap().0, Some(false));
+    }
+
+    #[test]
+    fn test_parse_auth_state_inactive() {
+        let json = r#"{"type":"auth_state","logged_in":true,"is_active":false,"device_name":"HQPlayer"}"#;
+        let parsed = parse_playback_event(json).expect("should parse inactive auth_state");
         assert_eq!(parsed.0, Some(false));
     }
 }
