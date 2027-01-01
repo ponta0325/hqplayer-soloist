@@ -89,14 +89,6 @@ sudo chown hqplayer:audio /etc/hqplayer/hqplayerd.xml
 sudo systemctl start hqplayerd
 ```
 
-#### 長時間再生で途切れる場合の調整目安
-
-長時間再生で音切れが発生する場合は、`hqplayerd.xml` の `<engine>` で以下の設定を検討してください。
-
-- `short_buffer="0"`: 非同期の `snd-aloop` 経路でバッファ余裕を確保します。
-- `idle_time`: 無音で自動停止するまでのミリ秒（例: `30000` = 30 秒、`0` で自動停止なし）。
-- `<log enabled="1" file="/tmp/hqplayerd.log"/>`: 問題切り分け時のみ一時的に有効化します。
-
 ### `hqplayer-soloist` の設定 (`config.toml`)
 
 設定ファイルは以下の順序で解決されます。

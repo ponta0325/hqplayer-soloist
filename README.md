@@ -89,14 +89,6 @@ sudo chown hqplayer:audio /etc/hqplayer/hqplayerd.xml
 sudo systemctl start hqplayerd
 ```
 
-#### Troubleshooting long playback sessions
-
-If audio drops out during long playback sessions, consider these `<engine>` settings in `hqplayerd.xml`:
-
-- `short_buffer="0"`: Provides additional buffering for the asynchronous `snd-aloop` path.
-- `idle_time`: Milliseconds of silence before stopping automatically (e.g., `30000` for 30 seconds, or `0` to disable auto-stop).
-- `<log enabled="1" file="/tmp/hqplayerd.log"/>`: Enable temporarily when diagnosing issues.
-
 ### `hqplayer-soloist` Configuration (`config.toml`)
 
 Configuration files are resolved in this order:
