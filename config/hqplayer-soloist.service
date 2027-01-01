@@ -1,0 +1,13 @@
+[Unit]
+Description=HQPlayer Spotify Soloist Supervisor
+After=pipewire.service wireplumber.service network-online.target
+Wants=pipewire.service wireplumber.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/hqplayer-soloist run
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target

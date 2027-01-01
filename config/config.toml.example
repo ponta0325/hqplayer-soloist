@@ -1,0 +1,27 @@
+[soloist]
+device_name = "HQPlayer"
+# api_key は空のままにして `soloist setup-api-key` で保存する方式を推奨します。
+# api_key = "spak_..."
+audio_device = "alsa_output.platform-snd_aloop.0.analog-stereo"
+exclusive = true
+initial_volume = 100
+volume_normalization = "off"
+volume_passthrough = true
+integrator_name = "hqplayer-soloist"
+data_dir = "~/.local/share/hqplayer-soloist"
+cache_dir = "~/.cache/hqplayer-soloist"
+cache_size_mb = 512
+verbose = false
+
+[updater]
+enabled = true
+binary_path = "~/.local/share/hqplayer-soloist/bin/soloist"
+state_path = "~/.local/share/hqplayer-soloist/updater_state.json"
+check_interval_hours = 6
+cdn_base_url = "https://soloist-builds.spotifycdn.com"
+defer_restart_while_playing = true
+
+[pipewire]
+enforce_volume = true
+set_default_sink = true
+target_volume = 1.0
